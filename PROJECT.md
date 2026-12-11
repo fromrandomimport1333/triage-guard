@@ -115,17 +115,11 @@ sensor inputs and the car motion are scripted.
 | 8090 | mock EMS / contact dashboard |
 | 8095 | jury dashboard |
 
-### Paper, pitch deck and per-class evaluation
+### Per-class evaluation
 
 ```bash
 python -m experimental.evaluation.eval_episodes      # 200 episodes + sweep, ~70 s -> results/eval_episodes/
-cd paper && pdflatex main.tex && pdflatex main.tex   # IEEE paper (IEEEtran.cls is in the folder) -> paper/main.pdf
-cd pitch && npm install && npm run dev               # Slidev deck at http://localhost:3030 (presenter view: /presenter)
-cd pitch && npm run export                           # -> pitch/TRIAGE-GUARD_Pitch.pdf (needs playwright-chromium, installed by npm install)
 ```
-
-Needs: a TeX Live with `latex-extra` and `pictures` (pgfplots, TikZ); Node.js 18+ for Slidev. The speaker notes hold the
-4-minute script and the 2-minute demo script.
 
 ### Common problems
 
@@ -174,7 +168,7 @@ CARLA 0.9.15, MQTT with mutual TLS (Mosquitto, paho-mqtt), Ed25519 signatures, S
 - CAN: replay, tamper, bit flip, wrong key and stale frames rejected; real CARLA: SAFE_STOP accepted in 15 ms,
   car stopped 3.2 s later. Notification: 8/8 failure and forgery demos; signed alert acked in 2.65 ms median (loopback).
 
-**Links.** Repo: github.com/fromrandomimport1333/triage-guard. Paper: `paper/main.pdf`. Slides: `pitch/TRIAGE-GUARD_Pitch.pdf`. Demo video: to add.
+**Links.** Repo: github.com/fromrandomimport1333/triage-guard. Demo video: to add.
 
 **Resume bullets.**
 - Built the voice verification HMI (speech-band VAD, offline bilingual prompts) and a signed,

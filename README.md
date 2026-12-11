@@ -3,8 +3,6 @@
 <p align="center"><b>TSYP14 CabinGuard-ADI Technical Challenge</b> · Phase 2 · Team <b>TRIAGE-GUARD</b></p>
 
 <p align="center">
-<a href="paper/main.pdf">Paper (IEEE, 5 pages)</a> ·
-<a href="pitch/TRIAGE-GUARD_Pitch.pdf">Pitch deck</a> ·
 <a href="PROJECT.md">Setup guide</a> ·
 <a href="https://github.com/fromrandomimport1333/triage-guard">github.com/fromrandomimport1333/triage-guard</a>
 </p>
@@ -304,8 +302,7 @@ python run_cardiac_benchmark.py                            # Phase 1 PhysioNet b
   The suite also passed on the Windows demo laptop with Python 3.10.
 - Ground truth in E1 comes from the scenario generator, not from the gate. Every episode is written to
   `results/eval_episodes/episodes.csv`, and the summary to `summary.json`.
-- Every reported number has its source file in [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md) and its command
-  in the paper's Table IV.
+- Every reported number has its source file and command in [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md).
 
 <details>
 <summary>Phase 1 research scripts</summary>
@@ -337,7 +334,7 @@ diagnostic analyses. The benchmark measures ICU alarm verification, not driver-e
   to run its own stop: it carries no brake, torque or path.
 - **No clinical validation.** Thresholds are engineering defaults.
 
-Details: [`docs/SAFETY_AND_LIMITATIONS.md`](docs/SAFETY_AND_LIMITATIONS.md) and the paper's Section VII.
+Details: [`docs/SAFETY_AND_LIMITATIONS.md`](docs/SAFETY_AND_LIMITATIONS.md).
 
 ## Repository
 | Folder | What it is |
@@ -354,8 +351,6 @@ Details: [`docs/SAFETY_AND_LIMITATIONS.md`](docs/SAFETY_AND_LIMITATIONS.md) and 
 | [`models/`](models) | MediaPipe face and pose model files |
 | [`tests/`](tests) | 648 automated tests |
 | [`results/`](results) | Raw results (CSV, JSON) behind every number |
-| [`paper/`](paper) | IEEE paper, LaTeX source and PDF |
-| [`pitch/`](pitch) | Slidev pitch deck, [speaker notes (PDF)](pitch/speaker_notes.pdf) and pitch preparation |
 | [`docs/`](docs) | Architecture, protocols, evidence index, safety and limitations |
 
 ## Our contribution
@@ -363,7 +358,7 @@ Details: [`docs/SAFETY_AND_LIMITATIONS.md`](docs/SAFETY_AND_LIMITATIONS.md) and 
 the vision features on top of MediaPipe landmarks, the voice check and its voice detector, the ECG rhythm detector
 and the ESP32 firmware, the CAN FD frame format with its checks and the vehicle node, the safe-stop state machine in
 CARLA (including right-lane positioning), the signed and pseudonymised alert with store-and-forward, both
-dashboards, the 200-episode evaluation, all 648 tests, the paper and the deck.
+dashboards, the 200-episode evaluation and all 648 tests.
 
 **Reused:** MediaPipe face and pose models, CARLA and its `manual_control.py`, Mosquitto, the PhysioNet 2015 dataset
 (Phase 1 benchmark), Piper voices for the pre-rendered prompts, and the open-source libraries below.
@@ -380,7 +375,6 @@ dashboards, the 200-episode evaluation, all 648 tests, the paper and the deck.
 | Library | cryptography (Apache-2.0 / BSD) | [cryptography](https://github.com/pyca/cryptography) | AES-CMAC, Ed25519, certificates |
 | Library | paho-mqtt (EPL-2.0 / EDL-1.0) | [paho](https://github.com/eclipse/paho.mqtt.python) | MQTT client |
 | Library | OpenCV, NumPy, SciPy, scikit-learn, pandas, wfdb, sounddevice, msgpack, matplotlib, pytest | PyPI | Video, signal processing, Phase 1 models, audio, tests, charts |
-| Tools | Slidev (MIT), LaTeX with IEEEtran | [sli.dev](https://sli.dev) | Pitch deck and paper |
 
 The voice prompts, the ECG rhythms and all scenario data are synthetic. Pinned versions: `requirements-demo.txt`
 and `requirements-lock.txt`.
