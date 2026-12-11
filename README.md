@@ -355,7 +355,7 @@ Details: [`docs/SAFETY_AND_LIMITATIONS.md`](docs/SAFETY_AND_LIMITATIONS.md) and 
 | [`tests/`](tests) | 648 automated tests |
 | [`results/`](results) | Raw results (CSV, JSON) behind every number |
 | [`paper/`](paper) | IEEE paper, LaTeX source and PDF |
-| [`pitch/`](pitch) | Slidev pitch deck, speaker notes and pitch preparation |
+| [`pitch/`](pitch) | Slidev pitch deck, [speaker notes (PDF)](pitch/speaker_notes.pdf) and pitch preparation |
 | [`docs/`](docs) | Architecture, protocols, evidence index, safety and limitations |
 
 ## Our contribution

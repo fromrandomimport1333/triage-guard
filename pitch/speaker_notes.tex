@@ -1,0 +1,232 @@
+% TRIAGE-GUARD pitch: speaker notes for two speakers (Person 1, Person 2).
+% Build: pdflatex speaker_notes.tex (twice). Source of truth for wording: pitch/PITCH_PREP.md.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={TRIAGE-GUARD pitch: speaker notes}, pdfauthor={}}
+
+\definecolor{amber}{HTML}{C98A00}
+\definecolor{pone}{HTML}{1B64BE}
+\definecolor{ptwo}{HTML}{B4530E}
+\definecolor{soft}{HTML}{F3F5F8}
+\definecolor{mute}{HTML}{666666}
+
+\newcommand{\PA}{\textcolor{pone}{\textbf{Person 1}}}
+\newcommand{\PB}{\textcolor{ptwo}{\textbf{Person 2}}}
+\newcommand{\handoff}[1]{\par\smallskip\noindent\textcolor{mute}{$\rightarrow$ \emph{Handoff:} ``#1''}\par}
+\newcommand{\slidebox}[4]{% #1 number, #2 speaker, #3 time, #4 slide title
+  \par\needspace{9\baselineskip}\medskip\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \textbf{#1.}\ #2 \hfill \textbf{#4} \hfill \texttt{#3}}}\par\smallskip}
+\newcommand{\say}[1]{\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{0pt}\large ``#1''\end{minipage}\par}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}[\vspace{-0.6em}\textcolor{amber}{\rule{\linewidth}{1pt}}]
+\titlespacing*{\section}{0pt}{1.2em}{0.8em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small TRIAGE-GUARD · pitch speaker notes}\rhead{\small 4 min talk · 2 min demo · 2 min Q\&A}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+{\Huge\bfseries TRIAGE-GUARD}\par\smallskip
+{\Large Pitch speaker notes}\par\smallskip
+{\textcolor{mute}{TSYP14 CabinGuard-ADI, Phase 2 · two speakers: \PA{} and \PB{} · English}}\par
+\medskip
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Format} & 4:00 talk, 2:00 live demo, 2:00 Q\&A. Live pitch is 5 points; the jury also scores security
+and privacy, code and reproducibility, and the report, so the talk points at the paper and the repo.\\
+\textbf{Pace} & About 140 words per minute. Every part below has its word count and time.\\
+\textbf{Rule} & Say only numbers that are on the slides or in the paper. If unsure, say ``it is in the paper''.\\
+\textbf{Presenter view} & \texttt{cd pitch \&\& npm run dev}, then open \texttt{http://localhost:3030/presenter}.\\
+\bottomrule
+\end{tabularx}
+
+\section{Who says what (4:00)}
+
+\begin{tabularx}{\linewidth}{@{}rllXr@{}}
+\toprule
+\# & Time & Speaker & Slide & Words\\
+\midrule
+1 & 0:00--0:15 & \PA & 1 Title & 34\\
+2 & 0:15--0:45 & \PA & 2 The problem & 70\\
+3 & 0:45--1:20 & \PB & 3 Three questions & 85\\
+4 & 1:20--2:25 & \PB & 4 What we built & 148\\
+5 & 2:25--3:05 & \PA & 5 Results: classification & 90\\
+6 & 3:05--3:30 & \PB & 6 Latency, safety, security & 57\\
+7 & 3:30--3:50 & \PA & 9 Limits & 41\\
+8 & 3:50--4:00 & \PA & 10 Close & 18\\
+\bottomrule
+\end{tabularx}
+
+\PA: 1:45 of talk. \PB: 2:05. About 10 s go to handoffs. Slides 7 and 8 (demo, jury view) belong to the demo slot.
+
+\section{The script}
+
+\slidebox{1}{\PA}{0:00--0:15}{Slide 1 · Title}
+\say{Good morning. We are TRIAGE-GUARD. In four minutes: why a car should never stop on a medical label alone,
+what we built to fix that, and what we measured. Then a two-minute live demo.}
+
+\slidebox{2}{\PA}{0:15--0:45}{Slide 2 · The problem}
+\say{About one syncope patient in ten has lost consciousness while driving, and heart rhythm problems are a leading
+cause. But medical alarms are mostly false: in the PhysioNet ICU challenge, 456 of 750 arrhythmia alarms were false.
+A car that keeps going with an unconscious driver is dangerous. A car that stops on a false alarm is dangerous too.
+So our rule: a medical label alone never stops the car.}
+\handoff{So how do we decide when the car may act?}
+
+\slidebox{3}{\PB}{0:45--1:20}{Slide 3 · Three questions}
+\say{We split one classifier into three questions. One: which event is suspected? Seizure-like, cardiac, normal, or
+unknown, and unknown is a valid answer. Two: can the driver still act? That needs no answer to a spoken check, plus
+two independent sources, the camera and the steering. Three: may the car act? Only if capacity loss is confirmed and
+the vehicle says it can stop safely. The medical label is not part of that decision. A driver who faints for an
+unknown reason still gets help.}
+\textcolor{mute}{\small Click once per question card; point at card 3 on ``the medical label is not part of that decision''.}
+
+\slidebox{4}{\PB}{1:20--2:25}{Slide 4 · What we built}
+\say{This is the chain we built and run. A real webcam with MediaPipe face and pose gives eye closure, head drop,
+slump and a rhythmic-motion score. A real microphone runs the voice check. The ECG path takes a replay or an ESP32
+with an AD8232, and steering comes from CARLA. The safety gate answers the three questions every 100 milliseconds;
+every source carries its quality and age, and a watchdog marks any module that crashes or goes silent as
+unavailable.}
+\say{The gate's only path to the car is a 32-byte CAN FD frame with a CRC and an AES-CMAC tag, a counter against
+replay and a 500-millisecond freshness window. The car runs its own stop: hazards, slow down, move to the right lane,
+stop. In parallel, a signed, pseudonymised alert goes to emergency services over mutual TLS. In real CARLA, the stop
+request was accepted in 15 milliseconds.}
+\textcolor{mute}{\small Click through the five boxes left to right while speaking.}
+\handoff{Does it work? Here are the results.}
+
+\slidebox{5}{\PA}{2:25--3:05}{Slide 5 · Results: classification}
+\say{We tested the integrated loop on 200 randomised episodes in five classes, with a sensor fault in one episode in
+five. Every event got a stop request. No normal or responsive driver did. Seizure-like was labelled correctly 40 of
+40, cardiac 38 of 40: the other two had lost their ECG, so the label fell back to unknown, and the car still stopped.
+Our ECG detector found all 100 simulated dangerous rhythms with no false alarm. These inputs are scripted: this
+validates the decisions, not the camera on real faces.}
+\handoff{And how fast and how safe is it?}
+
+\slidebox{6}{\PB}{3:05--3:30}{Slide 6 · Latency, safety, security}
+\say{The ECG flags a ventricular tachycardia in 1.6 seconds and the gate reacts in under 150 milliseconds. The voice
+check takes about 21 seconds: that is our safety margin and our main tuning knob. Every attack we tried was rejected
+for the right reason: 16 of 16 CAN tests and 8 of 8 network and forgery demos.}
+
+\slidebox{7}{\PA}{3:30--3:50}{Slide 9 · Limits}
+\say{To be honest: the camera has not been measured per class on real faces yet. Cardiac events are replayed.
+Right-lane positioning has not run in CARLA yet. Our pipeline can now measure all three, with acted episodes as the
+next step.}
+
+\slidebox{8}{\PA}{3:50--4:00}{Slide 10 · Close}
+\say{Medical cause, observed incapacity, permission to intervene: three decisions, designed and tested separately.
+Now let us show you.}
+\textcolor{mute}{\small Go back to slide 7 (demo) and switch the screen to the dashboards.}
+
+\newpage
+\section{The demo (2:00)}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\PA & Narrates, points at the jury dashboard (8095) and the EMS dashboard (8090), watches the clock, calls the switch to the backup.\\
+\PB & Runs the demo machine: the \texttt{drive.py} window and the replay attack (live), or presses Enter (backup).\\
+Actor & Sits in front of the webcam for the live path (a teammate if allowed, otherwise \PB). Not needed for the backup.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{If the backup runs, say once:} ``Here the sensor inputs and the car motion are scripted. The gate, the CAN
+checks and the signed alert are real.''
+
+\medskip
+\textbf{Narration} (\PA; times are the run clock on the jury dashboard, backup \texttt{can\_attack} run):
+
+\begin{longtable}{@{}p{0.13\linewidth}p{0.33\linewidth}p{0.48\linewidth}@{}}
+\toprule
+Run time & On screen & Say\\
+\midrule
+\endhead
+0--3 s & Sensors online, normal driving & ``Normal driving. All sources online, with their quality.''\\
+3--4 s & CAN panel: \textbf{Rejected 10, BAD MAC} & ``An attacker injects forged stop frames. Rejected: bad MAC. The car ignores them.''\\
+8 s & Event onset & ``Now the driver faints.''\\
+9.5 s & Top band: \textbf{Alert} & ``Eyes closed, head dropped: the gate opens an episode.''\\
+10--31 s & \textbf{Verification}, two prompts & ``The car asks: \emph{Driver, are you okay?} Twice. No answer.'' Then stay quiet a few seconds and let the jury hear it.\\
+31 s & \textbf{Unresponsive}, safe stop requested, CAN accepted & ``No answer plus camera plus steering: incapacity confirmed. The genuine request is accepted.''\\
+31 s & Emergency alert \textbf{Acknowledged}, about 100 ms & ``A signed, pseudonymised alert is acknowledged by emergency services.''\\
+31--44 s & Deceleration, Positioning, \textbf{Safe stop} & ``Hazards on, slows down, moves right, stops.''\\
+50 s & Run ends; \PB{} presses Enter for \texttt{responsive} & ``Same head drop, but this time the driver answers.''\\
++30 s & No request, no alert & ``No stop. The verification step prevents the false alarm.''\\
+\bottomrule
+\end{longtable}
+
+The two runs take about 80 s plus talk. If time is short, stop after \texttt{can\_attack}.
+Live path: same story, but \PB{} launches the replay attack once the car is driving
+(\texttt{python carla\_can/send\_request.py replay}, \texttt{drive.py} prints \texttt{REJECT replay}), and the car really stops in CARLA.
+
+\medskip
+\textbf{Switch rule}
+\begin{itemize}
+\item CARLA, \texttt{drive.py} or the gate not running \textbf{2 minutes before the slot}: use the backup. No debugging on stage.
+\item Live run frozen for more than 10 s: \PA{} says ``switching to our recorded run'' and \PB{} starts the backup.
+\item Last resort: \texttt{python experimental/backup\_demo/backup\_demo.py -{}-replay} (jury dashboard only, labelled ``Replay'').
+\end{itemize}
+
+\section{Q\&A (2:00)}
+Answer in 2--3 sentences, then stop. The owner answers; the other adds one sentence at most.
+
+\subsection*{\PA: medicine, results, privacy, scope}
+\begin{longtable}{@{}p{0.30\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Question & Answer\\
+\midrule
+\endhead
+100\,\% on synthetic data: why trust it? & It tests the decision chain under random timing, quality and faults, not perception, and we say that on the slide. No fault turned into a wrong stop or a missed stop. Real-data evidence: the PhysioNet benchmark kept 97.7\,\% of true alarms on 225 held-out ICU records.\\
+21 seconds of voice check is long. & Two prompts with 5-second listening windows, chosen as a safety margin. One prompt would bring the request near 10 s, but then one missed answer counts as unresponsive. That trade-off should be set with clinicians.\\
+What about false alarms? & A label alone never stops the car; it needs no answer plus camera plus steering. In 80 normal and responsive episodes, with glances, talking and gestures, there was no stop request.\\
+Privacy, GDPR? & Video, audio and ECG never leave the cabin; only features do. The alert holds the event, capacity, time and position with a per-event pseudonym, so EMS cannot link two events to one car. The label is marked ``suspected''.\\
+The ECG is replayed, not a real sensor? & Cardiac events cannot be induced, so we replay records in real time. The same detector reads an ESP32 with an AD8232 over a CRC-checked serial link; lead-off or dropout is reported within 0.1 s and 1.1 s.\\
+Clinical validation? & None, and we claim none. Thresholds are engineering defaults; the next step is review with clinicians.\\
+A passenger or the radio answers? & Known limitation: any speech counts as an answer, so the car would not stop. Lowering the radio during the check over CAN is planned; passenger speech would need a keyword check.\\
+Stroke or hypoglycemia? & Out of scope for the label. But if the driver becomes unresponsive, the capacity path still requests the stop with the label ``unknown''.\\
+\bottomrule
+\end{longtable}
+
+\subsection*{\PB: system, CAN, keys, CARLA, attacks}
+\begin{longtable}{@{}p{0.30\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Question & Answer\\
+\midrule
+\endhead
+Why rules and not machine learning? & The gate is safety logic, so it must be predictable and testable: the sweep shows 0\,\% requests below the 0.80 threshold and 100\,\% above. Perception (MediaPipe) and the rhythm model are learned or signal-based; the decision that moves the car is not.\\
+How accurate is the camera on real faces? & Not measured per class yet; that is our first limitation. The vision module runs live on the webcam; the next step is acted episodes with consenting volunteers.\\
+Why a 32-byte frame with a full AES-CMAC? & The full 16-byte tag and a 32-bit counter give stronger forgery and replay protection, at the cost of CAN FD payload. Phase 1 had a 16-byte frame with a truncated tag; the paper explains the change.\\
+Where are the keys? & Generated locally, never in the repo: the CAN key from a file or an environment variable, certificates in the user folder. In a real car they would live in an HSM.\\
+What if the attacker has the key? & Then they can forge requests: that is the residual risk. But the frame has no brake, torque or path field. It can only ask the car to run its own stop, which the car can decline outside its ODD.\\
+CARLA is not a real car. & Right. The vehicle is simulated, but the CAN link and its checks are real code across processes, and the car decides how to stop. A real vehicle would replace CARLA behind the same frame.\\
+Does the car really move right? & The logic is implemented and unit-tested: lane changes right until no same-direction lane is left, eases toward the shoulder, then stops. Not yet run in real CARLA; if traffic blocks it for 20 s, it stops in its lane.\\
+What if the gate crashes? & Its CAN frames stop; after 300 ms of silence the vehicle reads NONE. A stop that has started continues; the gate never cancels it.\\
+What if a module crashes? & The watchdog marks it unavailable, logs a health event, and the loop continues. Missing data is never read as normal. We show a camera crash in the backup run.\\
+Can it scale, what does it cost? & It runs on a CPU at a 100 ms tick (under 14 ms per tick), with a webcam and a microphone most cars already have. The ECG front end is a low-cost board.\\
+How can we reproduce your results? & One command per result, in the README and the paper: 648 tests, the 200-episode evaluation in about 70 s, the CAN and notification demos.\\
+\bottomrule
+\end{longtable}
+
+\section{Before going on stage}
+\begin{itemize}
+\item Both laptops charged and plugged in, notifications off, screen sleep off.
+\item Projector tested; dashboards readable from the back of the room.
+\item Backup laptop: \texttt{backup\_demo.py -{}-scenarios can\_attack -{}-auto -{}-no-browser} run once; last line shows \texttt{10 forged CAN frames rejected} and \texttt{1 signed alert}.
+\item CARLA PC: Town04 loaded, \texttt{drive.py} shows CAN status, no \texttt{REJECT stale} or \texttt{REJECT mac}.
+\item Microphone index checked; room noise tried with the voice check. Webcam sees face and shoulders.
+\item Deck open in presenter view. \PA{} owns the clock.
+\end{itemize}
+
+\end{document}

@@ -1,6 +1,6 @@
 # TRIAGE-GUARD: pitch preparation
 
-Deck: `pitch/TRIAGE-GUARD_Pitch.pdf` (source `pitch/slides.md`, presenter view: `cd pitch && npm run dev`, then open `/presenter`).
+Printable speaker notes: `pitch/speaker_notes.pdf` (LaTeX source `pitch/speaker_notes.tex`). Deck: `pitch/TRIAGE-GUARD_Pitch.pdf` (source `pitch/slides.md`, presenter view: `cd pitch && npm run dev`, then open `/presenter`).
 Paper: `paper/main.pdf`. Every number below comes from the paper, `PROJECT.md` or `results/`.
 
 ## 1. Format (from the brief)
