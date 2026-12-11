@@ -1,0 +1,271 @@
+\documentclass[conference,10pt]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\req}{\texttt{EVAL\_MRM}}
+
+\begin{document}
+
+\title{TRIAGE-GUARD: An Implemented Evidence-Gated Pipeline from Cabin Sensing to an Authenticated Minimum-Risk Stop for Acute Driver Medical Events}
+
+\author{\IEEEauthorblockA{TSYP14 CabinGuard-ADI Technical Challenge, Phase 2}}
+
+\maketitle
+
+\begin{abstract}
+An acute seizure or arrhythmia at the wheel leaves a moving vehicle without a controller, while an automatic stop on a false medical alarm creates hazards of its own. TRIAGE-GUARD keeps three decisions apart: which medical event is suspected, whether the driver has lost functional capacity, and whether the vehicle may be asked to perform its own minimum-risk maneuver (MRM). Phase~2 implements the full chain: a live webcam (face and pose cues), a microphone-based voice check, an ECG rhythm detector (replayed or from an ESP32/AD8232 front end), vehicle steering from the CARLA simulator, a safety gate with a per-module watchdog, an AES-CMAC-authenticated CAN~FD link to a vehicle node that slows down, moves to the rightmost lane and stops, and a signed, pseudonymised emergency alert over MQTT with mutual TLS. On 200 randomised episodes through the integrated loop (five ground-truth classes, 20\% with a sensor fault), the stop request reached 100\% sensitivity (95\% CI 96.9--100) and 100\% specificity (95.4--100), every seizure-like and cardiac episode received the correct label, and ECG loss turned a cardiac label into \emph{unknown} without blocking the stop. The cardiac detector found 100/100 simulated dangerous-rhythm episodes with no alarm in 140 benign runs; detection took 1.6\,s (VT) to 6.4\,s (bradycardia). Forged, replayed, bit-flipped, wrong-key and stale CAN frames were all rejected (16/16 tests), and 8/8 communication-failure and forgery demonstrations behaved safely; a signed alert is acknowledged in 2.65\,ms median on loopback. The episodes are synthetic and the perception layer has not been measured on real faces; we state these limits explicitly.
+\end{abstract}
+
+\begin{IEEEkeywords}
+driver monitoring, medical emergency, seizure, arrhythmia, minimum-risk maneuver, sensor fusion, CAN FD, AES-CMAC, MQTT, mutual TLS, CARLA
+\end{IEEEkeywords}
+
+\section{Introduction}
+The driver is the critical reason in 94\% of investigated crashes, and sudden physical impairment is one of the non-performance causes~\cite{singh2015}. Of 3,877 patients evaluated for syncope, 9.8\% had lost consciousness while driving, with arrhythmia the most frequent cause after reflex syncope~\cite{sorajja2009}. Euro~NCAP now assesses unresponsive-driver detection with a controlled stop~\cite{euroncap2025}, yet automatic medical alarms are dominated by false positives: 456 of 750 adjudicated ICU arrhythmia alarms were false~\cite{clifford2015}. A response that stops a car must therefore not rest on a medical label alone.
+
+The Phase~1 paper defined TRIAGE-GUARD as three separate decisions: an etiology hypothesis $M_t\in\{$normal, seizure-like, cardiac-rhythm, unknown$\}$, a capacity state $C_t\in\{$responsive, uncertain, corroborated-unresponsive$\}$, and a vehicle request $\rho_t\in\{$NONE, VERIFY, \req$\}$, with eight invariants (I1--I8) such as ``a medical label alone never authorises vehicle action'' and ``missing data never becomes normal evidence''. Phase~2 turns that concept into a working prototype. Our contributions are: (1) an implemented end-to-end pipeline, from real sensors to a simulated vehicle and a secured alert, with every module behind a versioned message contract and a watchdog; (2) a 32-byte AES-CMAC CAN~FD request/status protocol and a CARLA safe stop that includes \emph{safe positioning}; (3) a reproducible per-class evaluation of the integrated loop with confusion matrices, latency distributions and an evidence-strength sweep; and (4) executed safety and cybersecurity scenarios covering sensor, processing and communication failure, tampered, replayed and unauthorised messages.
+
+\textbf{Related work.} Wearable seizure detection reaches 89.9\% pooled sensitivity at 1.43 false alarms per 24\,h~\cite{mohamed2026}, and steering-wheel ECG and RGB/IR cameras reach about 92\% heartbeat-detection F1 in real driving, but cameras do not replace lost wheel contact~\cite{bollmann2026}. Production driver monitoring targets drowsiness; the open problem, which we address, is the authorised link from uncertain medical evidence to a vehicle request under explicit faults.
+
+\section{Final Methodology}
+The decision rules are those of Phase~1; only their implementation and thresholds are new. A source $k$ is valid ($v_k{=}1$) if available, its quality $q\ge q_{\min}$ and its age $\le a_{\max}$. With motor alarm $S=[z_s\ge\tau_s]$, rhythm alarm $R=[z_c\ge\tau_c]\wedge[\kappa\in K]$ and precedence $P=[t_m\ge t_c+\Delta]$,
+\begin{equation}
+M_t=\begin{cases}
+\text{cardiac-rhythm}, & v_cR\wedge(\neg(v_sS)\vee P)\\
+\text{seizure-like}, & v_sS\wedge\neg(v_cR)\\
+\text{normal}, & v_s\wedge v_c\wedge r_t\wedge\neg S\wedge\neg R\\
+\text{unknown}, & \text{otherwise,}
+\end{cases}\label{eq:etiology}
+\end{equation}
+where $r_t$ is a fresh, verified driver response. Normal therefore requires a verified answer; without one, a quiet cabin reads \emph{unknown}, never normal. Capacity is corroborated only when a fresh ``no response'' from the voice check $n_t$ coincides with two fresh capacity observations from distinct sources (camera, steering), each above $\tau_u$:
+\begin{equation}
+U_t=n_t\wedge D(h,s_1,s_2)\wedge\textstyle\bigwedge_{i=1}^{2}\bigl[v_{i,t}\wedge u_{i,t}\ge\tau_u\bigr].\label{eq:capacity}
+\end{equation}
+The gate requests the vehicle's own MRM only when $G_t=U_t\wedge H_t\wedge K_t\wedge O_t$ holds, with controller health $H_t$, MRM capability $K_t$ and ODD validity $O_t$ taken from the vehicle's authenticated status frame; $M_t$ is deliberately absent from $G_t$. Thresholds are $\tau_s=\tau_c=0.70$, $\tau_u=0.80$, $q_{\min}=0.55$ (medical) and 0.75 (capacity), $a_{\max}=1.5$\,s. Confidence is a coarse tier (0--3) from the margin to threshold, logged with every decision, while each source's availability and quality are shown live on the jury dashboard; the tier is not a calibrated probability.
+
+\section{Implemented Architecture}
+Fig.~\ref{fig:arch} shows the implemented system. All modules are Python 3.10+, run at a 100\,ms gate tick, and log one JSON line per event to a run file shared by the dashboards.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt, fill=white},
+  sens/.style={box, fill=blue!6},
+  gate/.style={box, fill=orange!12, thick},
+  veh/.style={box, fill=green!8},
+  com/.style={box, fill=violet!8},
+  zone/.style={draw, dashed, rounded corners=4pt, inner sep=5pt, fill=gray!4}]
+\node[sens] (cam) {Webcam\\{\scriptsize MediaPipe face + pose}};
+\node[sens, below=2mm of cam] (mic) {Microphone\\{\scriptsize chime, prompt, VAD}};
+\node[sens, below=2mm of mic] (ecg) {ECG\\{\scriptsize replay or ESP32+AD8232}};
+\node[sens, below=2mm of ecg] (steer) {Steering\\{\scriptsize CARLA hero car}};
+\node[box, right=5mm of mic, yshift=-5mm, text width=23mm] (exp) {Per-source experts\\{\scriptsize quality, age, onset;\\stable-face guard}};
+\node[gate, right=6mm of exp, text width=27mm] (g) {Safety gate CR-01\\{\scriptsize Eq.\,(1)--(2), $G_t$;\\watchdog per module}};
+\node[veh, right=27mm of g, yshift=10mm, text width=26mm] (node) {Vehicle node\\{\scriptsize CRC, CMAC, version,\\counter, freshness}};
+\node[veh, right=5mm of node, text width=24mm] (mrm) {CARLA safe stop\\{\scriptsize hazards, slow, right lane,\\shoulder, stop}};
+\node[com, right=27mm of g, yshift=-12mm, text width=26mm] (notif) {Notifier\\{\scriptsize Ed25519 signature,\\pseudonym, queue}};
+\node[com, right=5mm of notif, text width=24mm] (ems) {EMS / contact\\dashboard {\scriptsize(verifies, acks)}};
+\node[box, below=6mm of g, text width=27mm, fill=yellow!10] (jury) {Telemetry + jury\\dashboard (live/replay)};
+\draw[->] (cam.east) -| (exp.north);
+\draw[->] (ecg.east) -- ++(3mm,0) |- ([yshift=-2.5mm]exp.west);
+\draw[->] (steer.east) -| (exp.south);
+\draw[<->] (mic.east) -- ++(3mm,0) |- ([yshift=2.5mm]exp.west);
+\draw[->] (exp) -- (g);
+\draw[->] ([yshift=2mm]g.north east) |- node[above, pos=0.78]{\scriptsize request 0x100, 32\,B} ([yshift=2mm]node.west);
+\draw[<-] (g.north east) ++(3mm,0) |- node[below, pos=0.78]{\scriptsize status 0x101, 48\,B} ([yshift=-2mm]node.west);
+\draw[->] (node) -- (mrm);
+\draw[->] (g.south east) |- node[below, pos=0.78]{\scriptsize MQTT, mutual TLS} (notif.west);
+\draw[->] (notif) -- (ems);
+\draw[->, dashed] (g) -- (jury);
+\begin{scope}[on background layer]
+\node[zone, fit=(cam)(steer)(exp)(g)(jury), label={[font=\scriptsize]above:Cabin / perception and supervisor (no raw video, audio or ECG leaves)}] {};
+\node[zone, fit=(node)(mrm), label={[font=\scriptsize]above:Vehicle domain (CAN FD)}] {};
+\node[zone, fit=(notif)(ems), label={[font=\scriptsize]below:External (mutual TLS)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Implemented TRIAGE-GUARD pipeline. Sensors feed per-source experts that report value, quality, timestamp and onset; the gate decides; only an authenticated CAN request can ask the vehicle node to run its own safe stop. The medical label reaches the alert content, never the actuation path.}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Camera.} OpenCV capture and MediaPipe face and pose landmarks~\cite{lugaresi2019} give eye closure (eye aspect ratio), head drop, slump, face presence and a rhythmic-motion score $z_s$ with a motor onset time. A stable-face guard keeps the camera \emph{unavailable} until a face has been tracked for several seconds, so a person entering the frame cannot trigger head-drop cues.
+
+\textbf{Voice check.} On a capacity alarm the HMI calibrates the noise floor for 1\,s, plays a chime and a spoken prompt (``Driver, are you okay?''), mutes its input for a 300\,ms echo guard and listens for 5\,s with a speech-band energy voice-activity detector; two attempts are made. The result is \emph{responded}, \emph{no response} or \emph{unknown}: a stuck, silent or missing microphone is reported as unknown, never as silence.
+
+\textbf{ECG.} A rhythm detector computes R-peaks, RR intervals, QRS width and regularity on 4--6\,s windows and flags VT, VF, asystole or extreme bradycardia. It runs on public or simulated records replayed in real time, or on an ESP32 with an AD8232 front end over a sequence-numbered, CRC-8-checked serial protocol; lead-off, dropout, noise and stale timestamps are reported as unavailable.
+
+\textbf{Steering.} The hero car's raw steering in CARLA~0.9.15~\cite{dosovitskiy2017} is converted to a hands-off score (1.0 = no input). CARLA is read in a separate process with a 20\,s call timeout, so a frozen simulator can never stall the gate.
+
+\textbf{Gate and watchdog.} The gate runs Eq.~(1)--(2) and $G_t$ every 100\,ms. A source that raises an exception or stops updating for longer than $a_{\max}$ is marked unavailable and a health event is logged; the loop keeps running.
+
+\textbf{CAN link.} The request (ID 0x100, 32\,B) carries version, command (NONE, VERIFY, SAFE\_STOP $\equiv$ \req), a 32-bit counter, a timestamp and an event ID; the status (0x101, 48\,B) returns health, capability, ODD and position. Each frame ends with a CRC-16 over the header and a 16-byte AES-CMAC tag~\cite{nist80038b} over ID, header and CRC. The vehicle node checks, in order, length, CRC, MAC, version, counter (replay) and freshness (500\,ms), and falls back to NONE after 300\,ms of silence. Compared with the 16-byte Phase~1 frame, the tag is untruncated and the counter wider, at the cost of CAN~FD payload size.
+
+\textbf{Safe stop.} On an accepted SAFE\_STOP the vehicle switches on its hazards and lets CARLA's traffic manager slow it to half the speed limit; while a same-direction driving lane exists to its right it requests a lane change, then drives 0.8\,m toward the shoulder, slows in steps, never stops inside a junction, and holds the car with full brake and hand brake. If the lane change is blocked for 20\,s it stops in its lane and logs why.
+
+\textbf{Emergency alert.} The notifier publishes a minimal alert (event label marked \emph{suspected}, capacity, time, position, vehicle and MRM state; no video, audio or ECG) over MQTT~3.1.1~\cite{mqtt311} with mutually authenticated TLS (version~1.2 or later)~\cite{rfc8446}, a topic ACL and a per-event pseudonym computed with HMAC from a vehicle key, so the EMS side cannot link two events to one car. Each alert is signed with Ed25519~\cite{rfc8032}; the EMS dashboard rejects unsigned or modified alerts and acknowledges valid ones. Un-acknowledged alerts stay in a persistent queue and are retried; the stop never waits for the network.
+
+\section{Experimental Setup and Real-World Implementation}
+\textbf{Hardware.} A Linux development laptop (CPU only) runs the gate, notification and tests. A Windows laptop with a GTX~1650 (4\,GB) runs CARLA~0.9.15 on Town04 in DirectX~11 mode, the vehicle node and the gate over UDP-multicast CAN~FD; Town10HD does not fit in 4\,GB of video memory. The real sensors are the laptop webcam and microphone; the ECG path accepts an ESP32/AD8232 board but cardiac events were replayed, since inducing them is impossible.
+
+\textbf{Evaluation tracks.} (E1) Per-class evaluation of the integrated loop: 40 randomised episodes for each of five classes (Table~\ref{tab:conf}), drawn with seed 2026; onset time, cue amplitude, camera and ECG quality, hands-off delay, rhythm-to-collapse lead (2--8\,s) and benign blips (glances, talking, gestures) vary per episode, and 20\% of episodes lose the ECG before the event or have the camera degrade to quality 0.3 during it. Each episode runs the real gate, watchdog, voice-check flow, CAN exchange and simulated vehicle on a simulated clock. (E2) The ECG detector on 20 simulated runs of each of five dangerous and seven benign rhythms and four faults. (E3) The Phase~1 PhysioNet/CinC~2015 benchmark of the rhythm model on 225 held-out real ICU records~\cite{clifford2015}. (E4) Scripted fault scenarios through the live loop. (E5) CAN attacks across two processes and notification failure demonstrations against a real Mosquitto broker. Every number below is regenerated by one command listed in the repository's \texttt{PROJECT.md}.
+
+\section{Results}
+\subsection{Classification performance}
+Table~\ref{tab:conf} gives the label confusion matrix and stop-request outcome for E1. All 120 event episodes produced a stop request and none of the 80 no-event episodes did (sensitivity 100\%, Wilson 95\% CI 96.9--100; specificity 100\%, 95.4--100). Seizure-like episodes were labelled seizure-like 40/40 and cardiac episodes cardiac-rhythm 38/40; the two others had lost their ECG and were labelled \emph{unknown}, which is the required behaviour (I2), and both still received a stop request through the capacity path (I3). All 39 faulted episodes got the correct request decision and none was labelled normal. Normal-driving and responsive episodes read \emph{unknown} because Eq.~(1) only reports normal after a verified answer; what matters for them is that no seizure or cardiac label and no request was produced.
+
+\begin{table}[t]
+\caption{E1: per-class results of the integrated loop on 200 randomised synthetic episodes (rows = ground truth)}
+\label{tab:conf}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+ & \multicolumn{4}{c}{Gate label $M_t$} & Stop & Faulted\\
+\cmidrule(lr){2-5}
+Truth ($n{=}40$ each) & normal & seiz. & card. & unk. & req. & episodes\\
+\midrule
+Normal driving & 0 & 0 & 0 & 40 & 0 & 9\\
+Responsive (answers) & 0 & 0 & 0 & 40 & 0 & 9\\
+Loss of consc., no cause & 0 & 0 & 0 & 40 & 40 & 9\\
+Seizure-like & 0 & 40 & 0 & 0 & 40 & 6\\
+Cardiac rhythm & 0 & 0 & 38 & 2$^\ast$ & 40 & 6\\
+\bottomrule
+\multicolumn{7}{@{}p{0.95\columnwidth}@{}}{\scriptsize $^\ast$ECG lost before onset: \emph{unknown} is the expected label. Inputs are scripted streams, so these figures validate fusion and decision logic, not perception.}
+\end{tabular}
+\end{table}
+
+Because the episodes draw incapacity evidence above $\tau_u$, we also swept the hands-off score from 0.50 to 1.00 for loss-of-consciousness episodes (10 per level, other evidence unchanged). The request rate is 0\% up to 0.75 and 100\% from 0.80 (Fig.~\ref{fig:sweep}): the gate behaves exactly as Eq.~(2) states, and its real-world sensitivity will depend on how often a genuinely incapacitated driver yields steering evidence above $\tau_u$, which only real data can tell.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=3.6cm, xlabel={Hands-off evidence $u_{\mathrm{steer}}$}, ylabel={Stop requests (\%)}, ymin=-5, ymax=105, xmin=0.48, xmax=1.02, grid=major, grid style={gray!25}, tick label style={font=\scriptsize}, label style={font=\footnotesize}, ytick={0,50,100}]
+\addplot[const plot, thick, orange!80!black, mark=*, mark size=1.3pt] coordinates {(0.50,0) (0.55,0) (0.60,0) (0.65,0) (0.70,0) (0.75,0) (0.80,100) (0.85,100) (0.90,100) (0.95,100) (1.00,100)};
+\draw[dashed, gray] (axis cs:0.80,-5) -- (axis cs:0.80,105) node[pos=0.5, right, font=\scriptsize]{$\tau_u=0.80$};
+\end{axis}
+\end{tikzpicture}
+\caption{Evidence-strength sweep: stop-request rate for loss-of-consciousness episodes as the steering hands-off score varies (10 episodes per level).}
+\label{fig:sweep}
+\end{figure}
+
+\textbf{Cardiac detector (E2, E3).} On simulated ECG the detector found all 100 dangerous-rhythm episodes (VT, VF, asystole, extreme bradycardia, VT with mains hum) and raised no alarm in 140 benign runs (normal sinus, sinus tachycardia, SVT, irregular AF, PVC ectopy, mains hum, motion artefact). On the 225 held-out PhysioNet records, the multimodal rhythm model kept 97.7\% of true alarms (95\% CI 92.0--99.7) and suppressed 15.3\% of false ones (9.7--22.5) at 71\% abstention~\cite{clifford2015}; abstentions preserve the alarm, and a suppressed alarm never becomes normal evidence.
+
+\subsection{Detection latency}
+Table~\ref{tab:lat} breaks the chain down. The ECG detector needs 1.6\,s (VT, VF) to 6.4\,s (bradycardia) after rhythm onset; the gate then opens an episode within 0.04--0.15\,s (median, E1) of a module reporting a cue. The voice check dominates: two prompts with 5\,s listening windows put the stop request at 21.6--21.8\,s after the cue in every E1 episode (one ECG-loss episode waited for fresh camera evidence and requested at 29.6\,s). From there, request, CAN acceptance and alert acknowledgement add about 0.25\,s. In real CARLA the vehicle node accepted SAFE\_STOP 15\,ms after reception and the car was held stopped 3.2\,s later. In the live runs the gate tick never exceeded 14\,ms of its 100\,ms period.
+
+\begin{table}[t]
+\caption{Measured latencies (median unless stated)}
+\label{tab:lat}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.60\columnwidth}r@{}}
+\toprule
+Stage (track, $n$) & Latency\\
+\midrule
+ECG onset $\to$ alarm, VT / VF / asyst. / brady (E2, 20 each) & 1.6 / 1.6 / 3.1 / 6.4\,s\\
+Module cue $\to$ episode opened (E1, 160) & 0.04--0.15\,s\\
+Cue $\to$ stop request, incl. voice check (E1, 120; p95) & 21.7\,s (21.8)\\
+Voice result $\to$ request $\to$ CAN accepted (live) & 53 + 101\,ms\\
+SAFE\_STOP received $\to$ accepted (real CARLA) & 15\,ms\\
+Accepted $\to$ car held stopped (real CARLA) & 3.2\,s\\
+Alert request $\to$ ack, signed (loopback, 20; p95) & 2.65\,ms (12.7)\\
+ECG lead-off / dropout $\to$ unavailable (E2) & 0.1 / 1.1\,s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Safety evaluation}
+Each failure class of the brief was injected into the live loop (E4). \emph{Sensor failure}: a covered camera keeps the gate uncertain with no request; a lost ECG makes $M_t$ unknown while the capacity path still acts; a stalled microphone yields voice \emph{unknown} and no request. \emph{Processing failure}: when the camera module raises an exception mid-run, the watchdog marks it unavailable, logs a health event and the loop continues without a request. \emph{Missing data}: a module that stops publishing becomes stale after 1.5\,s and is never read as normal. \emph{Vehicle side}: a SAFE\_STOP outside the ODD is declined, a stop starts only once, VERIFY never starts a stop, and the safe stop always ends braked even if positioning fails. Fig.~\ref{fig:dash} shows a full run on the jury dashboard.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/jury_dashboard.png}
+\caption{Jury dashboard after a run with an unresponsive driver and a CAN tampering attack: ten forged frames rejected for a bad MAC, stop request accepted, safe stop reached and signed alert acknowledged. Sources marked simulated.}
+\label{fig:dash}
+\end{figure}
+
+\subsection{Cybersecurity and privacy evaluation}
+Table~\ref{tab:sec} summarises E5. All 16 CAN link tests pass across two processes; during a live run an attacker's ten forged frames were rejected while the genuine request was accepted. All eight notification demonstrations pass against a real broker: the alert is queued while the broker is down and delivered after restart; a wrong CA, a rogue client certificate and a plaintext connection are refused; a cut or frozen link is detected and the alert delivered on recovery; and alerts that are unsigned, signed with a rogue key or modified after signing are rejected by the EMS dashboard even when sent by a client holding a valid vehicle certificate. Privacy is handled by design: perception runs in the cabin and only features leave it; the alert carries no biometrics, uses a per-event pseudonym, and the medical label is marked suspected.
+
+\begin{table}[t]
+\caption{Executed attack and fault scenarios (E5)}
+\label{tab:sec}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.50\columnwidth}p{0.28\columnwidth}r@{}}
+\toprule
+Scenario & Check that stops it & Result\\
+\midrule
+Replayed SAFE\_STOP & counter & rejected\\
+NONE turned into SAFE\_STOP, CRC recomputed & AES-CMAC & rejected\\
+Wrong key / flipped tag byte & AES-CMAC & rejected\\
+Flipped header byte / wrong length & CRC / length & rejected\\
+Old frame after node restart & freshness & rejected\\
+Sender silent & 300\,ms timeout & NONE\\
+Broker down, restart, link cut, link frozen & queue, retry, keep-alive & delivered\\
+Wrong CA, rogue cert, plaintext & mutual TLS & refused\\
+Unsigned / rogue-signed / modified alert & Ed25519 & rejected\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Code quality and reproducibility}
+The repository holds 648 automated tests (plus 16 CAN link tests); on Linux with Python~3.14, 646 pass, one is skipped (an optional offline dataset) and one is an expected failure. The suite also passed on the Windows demo laptop (Python~3.10) on 7~Dec (Table~\ref{tab:repro}). Requirements are pinned, keys and certificates are generated locally and never committed, and every result in this paper is regenerated by the commands below, each writing its raw data (CSV/JSON) next to its summary.
+
+\begin{table}[t]
+\caption{Reproducing the results}
+\label{tab:repro}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.55\columnwidth}>{\raggedright\arraybackslash}p{0.40\columnwidth}@{}}
+\toprule
+Command & Result\\
+\midrule
+\texttt{python -m pytest tests -q} & 648 tests: ECG 199, vision 69, voice 61, notification 58, integration 54, gate, policy and Phase~1 cardiac 207\\
+\texttt{python carla\_can/\allowbreak test\_can\_link.py} & 16/16 CAN link and attack tests\\
+\texttt{python -m experimental.\allowbreak evaluation.\allowbreak eval\_episodes} & Table~\ref{tab:conf}, Fig.~\ref{fig:sweep} (about 70\,s)\\
+\texttt{python experimental/\allowbreak notification/\allowbreak failure\_demos.py} & 8/8 failure demos\\
+\texttt{python experimental/\allowbreak notification/\allowbreak run\_demo.py -{}-events 20} & alert latency\\
+\texttt{python experimental/\allowbreak backup\_demo/\allowbreak backup\_demo.py} & full chain with both dashboards\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The results support the central design choice: separating etiology from capacity let every event class reach a stop request, including loss of consciousness with no identifiable cause and cardiac events whose ECG was lost, while benign cues and responsive drivers never triggered one. The cost is latency. The two-prompt voice check alone takes about 21\,s, well over the Phase~1 budget of 8\,s for verification; one prompt with a 5\,s window would bring the request near 10\,s at the price of a single missed answer counting as unresponsiveness, a trade-off that should be set with clinical and human-factors input rather than by us. The sweep shows that the deterministic rules make the system's behaviour fully predictable at the threshold, but also that real sensitivity is a property of the evidence distribution, not of the gate. The 32-byte authenticated frame trades bandwidth for an untruncated tag and replay protection; a production design would move keys into an HSM and use a persistent freshness counter.
+
+\section{Limitations}
+E1 uses scripted sensor streams: it validates the fusion, watchdog and actuation chain, not perception. The camera module has not been measured per class on real faces and the voice check has only informal live tests; acted episodes with consenting team members are the next step. Cardiac events are replayed or simulated, never measured on a driver. The vehicle is simulated in CARLA; safe positioning is unit-tested but not yet verified in CARLA, and freshness assumes gate and vehicle node share a clock (same machine). Thresholds are engineering defaults, uncalibrated; confidence tiers are not probabilities. The broker and EMS dashboard run on loopback with test certificates; no cellular link, real EMS, key rotation or revocation was tested. No clinical validation was performed and no standards compliance is claimed.
+
+\section{Conclusion}
+TRIAGE-GUARD now runs end to end: real cabin sensors, a gate that keeps medical cause, observed incapacity and permission to intervene apart, an authenticated request to a vehicle that positions itself and stops, and a signed, pseudonymised alert. Its safety claims are executed tests, not assertions, and its open questions, perception accuracy on real drivers and the length of the verification step, are now measurable with the released pipeline.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{singh2015} S.~Singh, ``Critical reasons for crashes investigated in the National Motor Vehicle Crash Causation Survey,'' NHTSA, DOT HS 812 115, 2015.
+\bibitem{sorajja2009} D.~Sorajja \emph{et al.}, ``Syncope while driving: Clinical characteristics, causes, and prognosis,'' \emph{Circulation}, vol.~120, no.~11, pp.~928--934, 2009.
+\bibitem{euroncap2025} Euro NCAP, ``Assisted Driving Assessment Protocol,'' v1.0, Sec.~4.2.3, 2025.
+\bibitem{clifford2015} G.~D. Clifford \emph{et al.}, ``The PhysioNet/Computing in Cardiology Challenge 2015: Reducing false arrhythmia alarms in the ICU,'' in \emph{Computing in Cardiology}, vol.~42, pp.~273--276, 2015.
+\bibitem{mohamed2026} S.~Mohamed, M.~F. Shaikh, and D.~Piaggio, ``Automated seizure detection using wearable devices: Updated systematic review and meta-analysis,'' \emph{Front. Bioeng. Biotechnol.}, vol.~14, 2026.
+\bibitem{bollmann2026} J.~Bollmann \emph{et al.}, ``Reliable multimodal signals for in-vehicle heartbeat detection,'' \emph{Sci. Rep.}, vol.~16, art.~30709, 2026.
+\bibitem{lugaresi2019} C.~Lugaresi \emph{et al.}, ``MediaPipe: A framework for building perception pipelines,'' arXiv:1906.08172, 2019.
+\bibitem{dosovitskiy2017} A.~Dosovitskiy \emph{et al.}, ``CARLA: An open urban driving simulator,'' in \emph{Proc. CoRL}, pp.~1--16, 2017.
+\bibitem{nist80038b} M.~Dworkin, ``Recommendation for block cipher modes of operation: The CMAC mode for authentication,'' NIST SP 800-38B, 2005.
+\bibitem{mqtt311} OASIS, ``MQTT Version 3.1.1,'' OASIS Standard, 2014.
+\bibitem{rfc8446} E.~Rescorla, ``The Transport Layer Security (TLS) Protocol Version 1.3,'' RFC 8446, 2018.
+\bibitem{rfc8032} S.~Josefsson and I.~Liusvaara, ``Edwards-Curve Digital Signature Algorithm (EdDSA),'' RFC 8032, 2017.
+\end{thebibliography}
+
+\end{document}

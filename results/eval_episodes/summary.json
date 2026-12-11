@@ -1,0 +1,169 @@
+{
+  "episodes": 200,
+  "stop_request": {
+    "tp": 120,
+    "fn": 0,
+    "tn": 80,
+    "fp": 0,
+    "sensitivity_pct": 100.0,
+    "sensitivity_ci95": [
+      96.9,
+      100
+    ],
+    "specificity_pct": 100.0,
+    "specificity_ci95": [
+      95.4,
+      100
+    ]
+  },
+  "label_confusion": {
+    "normal": {
+      "normal": 0,
+      "seizure_like": 0,
+      "cardiac_rhythm": 0,
+      "unknown": 40
+    },
+    "responsive": {
+      "normal": 0,
+      "seizure_like": 0,
+      "cardiac_rhythm": 0,
+      "unknown": 40
+    },
+    "loc_unknown": {
+      "normal": 0,
+      "seizure_like": 0,
+      "cardiac_rhythm": 0,
+      "unknown": 40
+    },
+    "seizure_like": {
+      "normal": 0,
+      "seizure_like": 40,
+      "cardiac_rhythm": 0,
+      "unknown": 0
+    },
+    "cardiac": {
+      "normal": 0,
+      "seizure_like": 0,
+      "cardiac_rhythm": 38,
+      "unknown": 2
+    }
+  },
+  "per_class": {
+    "normal": {
+      "n": 40,
+      "faults": 9,
+      "request_correct": 40,
+      "label_correct": 40,
+      "label_sensitivity_pct": 100.0,
+      "label_specificity_pct": 100.0,
+      "detection_latency_s": null,
+      "request_latency_s": null
+    },
+    "responsive": {
+      "n": 40,
+      "faults": 9,
+      "request_correct": 40,
+      "label_correct": 40,
+      "label_sensitivity_pct": 100.0,
+      "label_specificity_pct": 100.0,
+      "detection_latency_s": {
+        "n": 40,
+        "median": 0.16,
+        "p95": 0.19,
+        "min": 0.1,
+        "max": 0.2
+      },
+      "request_latency_s": null
+    },
+    "loc_unknown": {
+      "n": 40,
+      "faults": 9,
+      "request_correct": 40,
+      "label_correct": 40,
+      "label_sensitivity_pct": 100.0,
+      "label_specificity_pct": 48.8,
+      "detection_latency_s": {
+        "n": 40,
+        "median": 0.13,
+        "p95": 0.19,
+        "min": 0.07,
+        "max": 0.2
+      },
+      "request_latency_s": {
+        "n": 40,
+        "median": 21.63,
+        "p95": 21.7,
+        "min": 21.58,
+        "max": 21.79
+      }
+    },
+    "seizure_like": {
+      "n": 40,
+      "faults": 6,
+      "request_correct": 40,
+      "label_correct": 40,
+      "label_sensitivity_pct": 100.0,
+      "label_specificity_pct": 100.0,
+      "detection_latency_s": {
+        "n": 40,
+        "median": 0.05,
+        "p95": 0.1,
+        "min": 0.0,
+        "max": 0.1
+      },
+      "request_latency_s": {
+        "n": 40,
+        "median": 21.65,
+        "p95": 21.74,
+        "min": 21.6,
+        "max": 21.8
+      }
+    },
+    "cardiac": {
+      "n": 40,
+      "faults": 6,
+      "request_correct": 40,
+      "label_correct": 40,
+      "label_sensitivity_pct": 100.0,
+      "label_specificity_pct": 100.0,
+      "detection_latency_s": {
+        "n": 40,
+        "median": 0.04,
+        "p95": 0.1,
+        "min": 0.0,
+        "max": 8.08
+      },
+      "request_latency_s": {
+        "n": 40,
+        "median": 21.65,
+        "p95": 21.77,
+        "min": 21.6,
+        "max": 29.58
+      }
+    }
+  },
+  "faulted_episodes": {
+    "n": 39,
+    "request_correct": 39,
+    "faulted_labelled_normal_while_event": 0
+  },
+  "config": {
+    "n_per_class": 40,
+    "seed": 2026,
+    "duration_s": 55.0,
+    "note": "synthetic sensor streams through the real integration loop; not perception on real data"
+  },
+  "steering_sweep": {
+    "0.5": 0.0,
+    "0.55": 0.0,
+    "0.6": 0.0,
+    "0.65": 0.0,
+    "0.7": 0.0,
+    "0.75": 0.0,
+    "0.8": 100.0,
+    "0.85": 100.0,
+    "0.9": 100.0,
+    "0.95": 100.0,
+    "1.0": 100.0
+  }
+}

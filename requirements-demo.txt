@@ -1,0 +1,20 @@
+# Full TRIAGE-GUARD demo (integration loop + every team module). Python 3.10 or newer.
+# The research scripts at the root keep their own requirements.txt / requirements-lock.txt.
+numpy>=1.26
+scipy>=1.11
+# vision (src/vision): do not install opencv-python-headless next to opencv-python
+opencv-python
+mediapipe
+# CAN link (carla_can/can_link.py); msgpack is needed by the udp_multicast bus on Windows
+python-can>=4.3
+msgpack
+# notification (experimental/notification)
+paho-mqtt==2.2.0
+cryptography==51.0.1
+# microphone on Windows (voice HMI); Linux uses arecord from alsa-utils
+sounddevice
+# CARLA client + drive.py (manual_control): install on the CARLA PC only.
+# The carla wheel must match the server (0.9.15) and your Python version:
+#   pip install carla==0.9.15 pygame   (or the wheel in <CARLA>/PythonAPI/carla/dist/)
+# tests
+pytest>=8.0

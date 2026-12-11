@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T18:12:36+00:00",
+  "title": "Design System: TRIAGE-GUARD",
+  "extensions": {
+    "colorMeta": {
+      "board": {
+        "role": "neutral",
+        "displayName": "Charcoal Board",
+        "canonical": "oklch(20.8% 0.005 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4042",
+          "#5c5e60",
+          "#7b7d80",
+          "#9c9fa1",
+          "#c2c4c6",
+          "#edeff0"
+        ]
+      },
+      "row": {
+        "role": "neutral",
+        "displayName": "Row Charcoal",
+        "canonical": "oklch(23.7% 0.007 248)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222426",
+          "#3d4043",
+          "#5b5e61",
+          "#7a7e81",
+          "#9b9fa2",
+          "#c1c4c7",
+          "#eceff1"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "oklch(30.7% 0.011 254)",
+        "tonalRamp": [
+          "#090b0e",
+          "#222428",
+          "#3d4044",
+          "#5a5e63",
+          "#797e83",
+          "#9b9fa4",
+          "#c1c4c9",
+          "#eceff2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Platform Ink",
+        "canonical": "oklch(95.2% 0.012 92)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#25241f",
+          "#42403a",
+          "#605d56",
+          "#807d75",
+          "#a19e97",
+          "#c6c4be",
+          "#f0eee9"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim",
+        "canonical": "oklch(72.2% 0.013 92)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241f",
+          "#424039",
+          "#605d56",
+          "#807d75",
+          "#a19e97",
+          "#c6c4bd",
+          "#f0eee9"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "oklch(63.0% 0.015 93)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#26241e",
+          "#424039",
+          "#605e55",
+          "#807d74",
+          "#a19e96",
+          "#c6c4bd",
+          "#f0eee8"
+        ]
+      },
+      "signal-amber": {
+        "role": "primary",
+        "displayName": "Signal Amber",
+        "canonical": "oklch(81.6% 0.167 84)",
+        "tonalRamp": [
+          "#1c0300",
+          "#3d1a00",
+          "#603500",
+          "#855200",
+          "#a97200",
+          "#c79612",
+          "#e8be65",
+          "#ffeaa5"
+        ]
+      },
+      "amber-ink": {
+        "role": "neutral",
+        "displayName": "Amber Ink",
+        "canonical": "oklch(20.8% 0.005 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4042",
+          "#5c5e60",
+          "#7b7d80",
+          "#9c9fa1",
+          "#c2c4c6",
+          "#edeff0"
+        ]
+      },
+      "reject-red": {
+        "role": "secondary",
+        "displayName": "Reject Red",
+        "canonical": "oklch(66.2% 0.170 32)",
+        "tonalRamp": [
+          "#290000",
+          "#500000",
+          "#7a0b00",
+          "#a72816",
+          "#cf4a36",
+          "#ed7662",
+          "#ffa491",
+          "#ffd6c5"
+        ]
+      },
+      "verified-green": {
+        "role": "tertiary",
+        "displayName": "Verified Green",
+        "canonical": "oklch(69.7% 0.111 155)",
+        "tonalRamp": [
+          "#001201",
+          "#002e12",
+          "#034d2a",
+          "#1f6e43",
+          "#419061",
+          "#6db085",
+          "#9bd4ae",
+          "#cefcdd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Board title only."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "TRIAGE-GUARD in the top strip."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Health cell values: link words, counts, clock."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Incident row values; size follows --row-size per tier."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Small second line under each row value."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column headers, health labels, footer."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Vehicle ref pseudonyms and event ids, real case."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "flap-step",
+        "value": "40ms discrete frames, no easing",
+        "purpose": "Per-character flip of a new incident's cell values; glyph cells locked to final advance width."
+      },
+      {
+        "name": "flap-stagger",
+        "value": "90ms per cell",
+        "purpose": "Delay between successive cells of a flipping row."
+      },
+      {
+        "name": "fresh-window",
+        "value": "90000ms",
+        "purpose": "How long the newest incident holds the amber plate after received_utc."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce -> no flip",
+        "purpose": "Values render immediately."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "min-width 1367px (rows 21px)"
+      },
+      {
+        "name": "laptop",
+        "value": "1101-1366px (rows 20px)"
+      },
+      {
+        "name": "projector",
+        "value": "900-1100px (rows 17px, health strip on its own row)"
+      },
+      {
+        "name": "stacked",
+        "value": "max-width 899px (labelled blocks, rows 20px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Incident Row",
+      "kind": "custom",
+      "refersTo": "board-row",
+      "description": "Default row: one incident, value over small line, full ink on row charcoal.",
+      "html": "<table class=\"ds-board\"><tr class=\"ds-row\"><td><span>19:09:34</span><small>Dec 06</small></td><td><span>Cardiac rhythm</span><small class=\"ds-mono-s\">EVT D836EE30</small></td><td><span class=\"ds-ref\">v-fffc24e3ce873ae9</span></td><td><span class=\"ds-yes\">Verified</span><small>Key 49B45C0A</small></td></tr></table>",
+      "css": ".ds-board{border-collapse:collapse;background:#16181a;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-row{background:#1c1f22} .ds-row td{padding:14px 12px;border-bottom:1px solid #2c3035;font-size:21px;font-weight:700;letter-spacing:.03em;line-height:1.15;color:#f2efe6;vertical-align:top} .ds-row td small{display:block;margin-top:5px;font-size:14px;font-weight:400;letter-spacing:.08em;color:#a8a59c} .ds-mono-s{font-family:\"DejaVu Sans Mono\",\"Liberation Mono\",ui-monospace,monospace;letter-spacing:0;font-size:13px} .ds-ref{font-family:\"DejaVu Sans Mono\",\"Liberation Mono\",ui-monospace,monospace;font-size:15px;text-transform:none;letter-spacing:0} .ds-yes{color:#5fb27f}"
+    },
+    {
+      "name": "Incident Row, Plate",
+      "kind": "custom",
+      "refersTo": "board-row-plate",
+      "description": "Newest incident for 90 s after receipt: reversed amber plate, state words collapse to amber-ink.",
+      "html": "<table class=\"ds-board\"><tr class=\"ds-plate\"><td><span>19:09:34</span><small>Dec 06</small></td><td><span>Cardiac rhythm</span><small>EVT D836EE30</small></td><td><span>Verified</span><small>Key 49B45C0A</small></td><td><span>Sent</span><small>1 copy</small></td></tr></table>",
+      "css": ".ds-board{border-collapse:collapse;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-plate{background:#f5b800} .ds-plate td{padding:14px 12px;border-bottom:1px solid #f5b800;font-size:21px;font-weight:700;letter-spacing:.03em;line-height:1.15;color:#16181a;vertical-align:top} .ds-plate td small{display:block;margin-top:5px;font-size:14px;font-weight:400;letter-spacing:.08em;color:#16181a}"
+    },
+    {
+      "name": "Incident Row, Old",
+      "kind": "custom",
+      "refersTo": "board-row-old",
+      "description": "Every row below the first: dim main text, faint small lines, state colours kept.",
+      "html": "<table class=\"ds-board\"><tr class=\"ds-old\"><td><span>19:09:33</span><small>Dec 06</small></td><td><span>Seizure-like</span><small>EVT 7D644749</small></td><td><span class=\"ds-yes\">Sent</span><small>1 copy</small></td></tr></table>",
+      "css": ".ds-board{border-collapse:collapse;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-old{background:#1c1f22} .ds-old td{padding:14px 12px;border-bottom:1px solid #2c3035;font-size:21px;font-weight:700;letter-spacing:.03em;line-height:1.15;color:#a8a59c;vertical-align:top} .ds-old td small{display:block;margin-top:5px;font-size:14px;font-weight:400;letter-spacing:.08em;color:#8c897f} .ds-yes{color:#5fb27f}"
+    },
+    {
+      "name": "Signed Cell, Not Verified",
+      "kind": "custom",
+      "refersTo": "board-row",
+      "description": "Unverified signature: red word over a red hatch band; never colour alone.",
+      "html": "<table class=\"ds-board\"><tr class=\"ds-row\"><td class=\"ds-unver\"><span class=\"ds-no\">Not verified</span><small>rejected</small></td></tr></table>",
+      "css": ".ds-board{border-collapse:collapse;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-row{background:#1c1f22} .ds-row td{padding:14px 12px;border-bottom:1px solid #2c3035;font-size:21px;font-weight:700;letter-spacing:.03em;color:#f2efe6} .ds-row td small{display:block;margin-top:5px;font-size:14px;font-weight:400;letter-spacing:.08em;color:#a8a59c} .ds-unver{background:repeating-linear-gradient(135deg,rgba(232,99,76,.22) 0 6px,transparent 6px 12px)} .ds-no{color:#e8634c}"
+    },
+    {
+      "name": "Health Strip",
+      "kind": "nav",
+      "refersTo": "health-cell",
+      "description": "Top-strip status cells: label over value, square dot plus word for link state, hatched Rejected cell when count > 0.",
+      "html": "<div class=\"ds-health\"><div class=\"ds-cell ds-ok\"><b>Feed</b><span><i class=\"ds-dot\"></i>Live</span></div><div class=\"ds-cell ds-bad\"><b>Broker</b><span><i class=\"ds-dot\"></i><em>Down</em></span></div><div class=\"ds-cell\"><b>Incidents</b><span>5</span></div><div class=\"ds-cell ds-hot\"><b>Rejected</b><span>1</span></div><div class=\"ds-cell\"><b>Local time</b><span>19:09:35</span></div></div>",
+      "css": ".ds-health{display:flex;background:#16181a;color:#f2efe6;border-left:1px solid #2c3035;min-height:104px;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-cell{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 18px;border-right:1px solid #2c3035;min-width:92px} .ds-cell b{font-size:13px;letter-spacing:.14em;color:#a8a59c;font-weight:400} .ds-cell span{font-size:26px;font-weight:700;letter-spacing:.03em;white-space:nowrap} .ds-cell em{font-style:normal} .ds-dot{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:3px;background:#8c897f} .ds-ok .ds-dot{background:#5fb27f} .ds-bad .ds-dot{background:#e8634c} .ds-bad em{color:#e8634c} .ds-hot::before{content:\"\";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(135deg,#e8634c 0 5px,transparent 5px 10px)} .ds-hot span{color:#e8634c}"
+    },
+    {
+      "name": "Board Header Row",
+      "kind": "custom",
+      "refersTo": "board-header",
+      "description": "Column labels: dim, wide-tracked, 1px rule beneath.",
+      "html": "<table class=\"ds-board\"><tr><th>Time</th><th>Incident</th><th>Driver</th><th>Position</th><th>Signed · Ed25519</th></tr></table>",
+      "css": ".ds-board{border-collapse:collapse;background:#16181a;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-board th{font-size:13px;font-weight:400;letter-spacing:.14em;color:#a8a59c;text-align:left;padding:14px 12px 10px;border-bottom:1px solid #2c3035;white-space:nowrap}"
+    },
+    {
+      "name": "Empty Board",
+      "kind": "custom",
+      "refersTo": "board-row",
+      "description": "No incidents yet: one dim full-width row with an explanatory small line.",
+      "html": "<table class=\"ds-board\"><tr class=\"ds-empty\"><td>No incidents<small>Alerts appear here the moment a vehicle reports a driver who cannot respond.</small></td></tr></table>",
+      "css": ".ds-board{border-collapse:collapse;width:100%;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-empty{background:#1c1f22} .ds-empty td{font-size:24px;font-weight:700;letter-spacing:.03em;color:#a8a59c;padding:28px 12px;border-bottom:1px solid #2c3035} .ds-empty td small{display:block;margin-top:5px;font-size:15px;font-weight:400;letter-spacing:.08em}"
+    },
+    {
+      "name": "Wordmark and Title",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Top-strip left: wordmark behind a rule, display title over a dim subtitle, closed by a 2px ink rule.",
+      "html": "<header class=\"ds-strip\"><div class=\"ds-wm\">TRIAGE-GUARD</div><div class=\"ds-title\"><h1>Emergency arrivals</h1><p>Driver incapacity alerts</p></div></header>",
+      "css": ".ds-strip{display:flex;align-items:stretch;padding:0 32px;background:#16181a;color:#f2efe6;border-bottom:2px solid #f2efe6;min-height:104px;font-family:\"Barlow Condensed TG\",\"Roboto Condensed\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums lining-nums;text-transform:uppercase;} .ds-wm{display:flex;align-items:center;padding-right:24px;margin-right:24px;border-right:1px solid #2c3035;font-size:30px;font-weight:700;letter-spacing:.04em} .ds-title{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px 0} .ds-title h1{margin:0;font-size:46px;line-height:.95;font-weight:700;letter-spacing:.02em} .ds-title p{margin:0;color:#a8a59c;font-size:18px;letter-spacing:.06em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departure Board",
+    "overview": "Incidents arrive the way trains do on a station board in a big hall: one row per incident, fixed columns, condensed off-white capitals on matte charcoal, readable from across the room. The newest incident is the one lit plate on the board; everything older is printed in grey below it. The console is calm by default and loud for exactly one row at a time.\n\nThe system is flat and typographic. There are no surfaces, cards, shadows, gradients of light, glows or rounded corners: structure comes from thin rule lines, a single heavy rule under the top strip, column alignment, and tabular numerals. Colour is rationed by meaning: amber means \"new, look here\", red means \"rejected or failed\", green means \"verified or acknowledged\", and none of them ever carries state alone; a word, a square dot or a hatch band always says it too.\n\nMotion is mechanical, never smooth: a new row flips into place character by character in stepped frames, like split-flap letters, then holds still.",
+    "keyCharacteristics": [
+      "Matte charcoal board, off-white condensed caps, tabular lining numerals throughout.",
+      "One amber plate at most, and only while the newest incident is fresh (90 s).",
+      "Square corners everywhere; thin 1px rules between rows and cells; one 2px ink rule closes the top strip.",
+      "State is a word plus a square dot or a hatch, never colour alone.",
+      "Stepped per-character flip as the only signature motion, off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Plate Rule",
+        "body": "Amber fills a row only for the newest incident and only for 90 s after its received time. Elapsed time stands in for operator acknowledgement because the dashboard auto-acks; after the window the row returns to full ink and the board is calm.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning-Bound Colour Rule",
+        "body": "Red means rejected or failed, green means verified or acknowledged, nothing else. Inside the amber plate both collapse to amber-ink; the words carry the state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Values are 700, labels and second lines are 400. No other weights exist.",
+        "section": "typography"
+      },
+      {
+        "name": "The Caps Board Rule",
+        "body": "Everything on the board is uppercase except machine identifiers (vehicle refs), which keep their real case in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Matte Board Rule",
+        "body": "Nothing lifts, glows or casts. If an element needs emphasis it gets a word, a weight, a rule or the plate.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep amber to one plate at a time, for 90 s after the newest incident's received time, then return it to full ink.",
+      "Do pair every state colour with a word and a square dot or hatch: \"Verified\", \"Sent\", \"Live\", \"Not verified\" over hatch, the hatched Rejected cell.",
+      "Do set every number in tabular lining figures in the condensed face.",
+      "Do keep value 700 / label 400 and uppercase for all board text; keep machine identifiers in mono with their real case.",
+      "Do step `--row-size` by tier (21 / 20 / 17 / 20px) rather than reflowing the board, and switch to labelled stacked blocks below 900px.",
+      "Do make new-incident motion stepped and per-character with fixed glyph cells, and switch it off under reduced motion."
+    ],
+    "donts": [
+      "Don't show state by colour alone.",
+      "Don't use red for anything but rejected or failed, or green for anything but verified, acknowledged or live.",
+      "Don't add shadows, glows, smooth gradients or rounded corners; the only patterned fill is the 135deg hatch.",
+      "Don't put rejected or forged alerts on the board; they only raise the Rejected count.",
+      "Don't ease or tween the flip; it is discrete frames or nothing.",
+      "Don't darken reject red below #e8634c: anything darker drops under 4.5:1 on the row charcoal."
+    ]
+  }
+}

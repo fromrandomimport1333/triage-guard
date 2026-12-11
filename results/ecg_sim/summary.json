@@ -1,0 +1,122 @@
+{
+  "runs_per_scenario": 20,
+  "latency_ms": {
+    "vt_episode": {
+      "n": 20,
+      "median": 1600.0,
+      "p95": 1600.0,
+      "min": 1100.0,
+      "max": 1600.0
+    },
+    "vf_episode": {
+      "n": 20,
+      "median": 1600.0,
+      "p95": 2625.0000000000005,
+      "min": 600.0,
+      "max": 3100.0
+    },
+    "asystole_episode": {
+      "n": 20,
+      "median": 3100.0,
+      "p95": 3600.0,
+      "min": 2600.0,
+      "max": 3600.0
+    },
+    "brady_episode": {
+      "n": 20,
+      "median": 6350.0,
+      "p95": 6600.0,
+      "min": 6100.0,
+      "max": 6600.0
+    },
+    "vt_with_mains_hum": {
+      "n": 20,
+      "median": 1600.0,
+      "p95": 1600.0,
+      "min": 1100.0,
+      "max": 1600.0
+    }
+  },
+  "missed": {
+    "vt_episode": 0,
+    "vf_episode": 0,
+    "asystole_episode": 0,
+    "brady_episode": 0,
+    "vt_with_mains_hum": 0
+  },
+  "false_alarms": {
+    "vt_episode": 0,
+    "vf_episode": 0,
+    "asystole_episode": 0,
+    "brady_episode": 0,
+    "vt_with_mains_hum": 0
+  },
+  "benign_alarm_runs": {
+    "normal": 0,
+    "sinus_tachy": 0,
+    "svt_episode": 0,
+    "af_irregular": 0,
+    "pvc_ectopy": 0,
+    "mains_hum": 0,
+    "motion_artifact": 0
+  },
+  "fault_detect_delay_ms": {
+    "lead_off": {
+      "n": 20,
+      "median": 100.0,
+      "p95": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "dropout": {
+      "n": 20,
+      "median": 1100.0,
+      "p95": 1100.0,
+      "min": 1100.0,
+      "max": 1100.0
+    },
+    "noise_burst": {
+      "n": 20,
+      "median": 100.0,
+      "p95": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "stale_timestamps": {
+      "n": 20,
+      "median": 1600.0,
+      "p95": 1600.0,
+      "min": 1600.0,
+      "max": 1600.0
+    }
+  },
+  "fault_false_alarms": {
+    "lead_off": 0,
+    "dropout": 0,
+    "noise_burst": 0,
+    "stale_timestamps": 0
+  },
+  "available_fraction": {
+    "normal": {
+      "n": 20,
+      "median": 1.0,
+      "p95": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "mains_hum": {
+      "n": 20,
+      "median": 1.0,
+      "p95": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "motion_artifact": {
+      "n": 20,
+      "median": 0.48148148148148145,
+      "p95": 0.48148148148148145,
+      "min": 0.48148148148148145,
+      "max": 0.48148148148148145
+    }
+  }
+}
