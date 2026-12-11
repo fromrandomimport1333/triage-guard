@@ -233,7 +233,7 @@ Point at: jury dashboard top band (Alert → Verification → Deceleration → P
 
 <img src="/jury_dashboard.png" class="shot"/>
 
-<div class="small center">End of a run: 10 forged frames rejected (bad MAC) · stop requested 53 ms after "no answer" · CAN accepted · safe stop · signed alert acked in 100 ms</div>
+<div class="small center">End of a run: 10 forged frames rejected (bad MAC) · stop requested 82 ms after "no answer" · CAN accepted · safe stop · signed alert acked in 100 ms</div>
 
 <!--
 (Backup for the demo, or show during the demo.) This screen follows every run live: sensors on the left, the three questions and the timeline in the middle, the vehicle, the CAN link and the alert on the right.
